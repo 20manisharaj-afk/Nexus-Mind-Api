@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite AI Chatbot Platform</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font and enhanced dark theme styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Gradient background for a premium feel */
+            background: radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 1) 0%, rgba(17, 24, 39, 1) 100%);
+            color: #e5e7eb; /* Light text */
+            transition: background-color 0.5s;
+        }
+        .container-card {
+            background-color: #1f2937; /* Darker container background */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(55, 65, 81, 0.5); /* Subtle border */
+        }
+        /* Custom gradient for the title */
+        .gradient-text {
+            background-image: linear-gradient(90deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .mode-btn.active {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5); /* Subtle glow */
+            transform: scale(1.02);
+        }
+        /* Custom cursor for typing effect */
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em; /* Matches line height */
+            background-color: #6366f1;
+            margin-left: 2px;
+            vertical-align: middle;
+            animation: blink 0.7s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+    <div id="app" class="max-w-4xl mx-auto">
+
+        <!-- Header and Title -->
+        <header class="text-center mb-12">
+            <h1 class="text-5xl sm:text-7xl font-extrabold gradient-text tracking-tight">
+                Nexus Mind
+            </h1>
+            <!-- UPDATED TAGLINE (Grammatically Correct and Informative) -->
+            <p class="mt-3 text-xl text-gray-300 font-light">Nexus Mind combines powerful LLMs and Search Grounding. Use Specialized Modes to get accurate, tailored results.</p>
+        </header>
+
+        <!-- Mode Selection Panel -->
+        <div class="container-card p-4 sm:p-8 rounded-2xl mb-8">
+            <h2 class="text-xl font-bold mb-5 text-indigo-400">Select Operating Mode</h2>
+            <div id="mode-selector" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <!-- Modes -->
+                <button data-mode="Code" class="mode-btn bg-gray-700 hover:bg-indigo-500/70 transition duration-300 text-sm sm:text-base font-semibold py-3 px-2 rounded-xl border-2 border-gray-700 hover:border-indigo-400 active:bg-indigo-600">
+                    💻 Code
+                </button>
+                <button data-mode="Essay" class="mode-btn bg-gray-700 hover:bg-indigo-500/70 transition duration-300 text-sm sm:text-base font-semibold py-3 px-2 rounded-xl border-2 border-gray-700 hover:border-indigo-400 active:bg-indigo-600">
+                    ✍️ Essay
+                </button>
+                <button data-mode="Conversation" class="mode-btn bg-gray-700 hover:bg-indigo-500/70 transition duration-300 text-sm sm:text-base font-semibold py-3 px-2 rounded-xl border-2 border-gray-700 hover:border-indigo-400 active:bg-indigo-600">
+                    💬 Conversation
+                </button>
+                <button data-mode="Accurate responses" class="mode-btn bg-gray-700 hover:bg-indigo-500/70 transition duration-300 text-sm sm:text-base font-semibold py-3 px-2 rounded-xl border-2 border-gray-700 hover:border-indigo-400 active:bg-indigo-600">
+                    ✅ Accurate
+                </button>
+                <button data-mode="Brainstorming ideas" class="mode-btn bg-gray-700 hover:bg-indigo-500/70 transition duration-300 text-sm sm:text-base font-semibold py-3 px-2 rounded-xl border-2 border-gray-700 hover:border-indigo-400 active:bg-indigo-600">
+                    💡 Brainstorm
+                </button>
+            </div>
+            <p id="mode-description" class="mt-5 text-sm text-gray-400 italic transition-opacity duration-300">
+                Please select a specialized mode to unlock its full power.
+            </p>
+        </div>
+
+        <!-- Input Area -->
+        <div class="container-card p-4 sm:p-8 rounded-2xl mb-8 flex flex-col space-y-4">
+            <textarea id="prompt-input"
+                      class="w-full h-36 p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 focus:ring-4 focus:ring-indigo-500/50 focus:border-indigo-500/80 border-none transition duration-150 resize-none outline-none"
+                      placeholder="Enter your request here (Shift+Enter for new line)..."
+                      disabled></textarea>
+            <button id="generate-btn"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-4 rounded-xl transition duration-300 ease-in-out transform hover:scale-[1.005] disabled:bg-gray-600 disabled:cursor-not-allowed flex items-center justify-center shadow-xl shadow-indigo-600/40"
+                    disabled>
+                <span id="button-text">Generate Response</span>
+                <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-6 w-6 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Output Area -->
+        <div class="container-card p-4 sm:p-8 rounded-2xl">
+            <h2 class="text-xl font-bold mb-4 text-indigo-400 border-b border-gray-700 pb-2">AI Response</h2>
+            <div id="response-output" class="min-h-[150px] p-3 text-gray-300 whitespace-pre-wrap leading-relaxed bg-gray-800/50 rounded-lg p-4">
+                Your specialized AI output will appear here.
+            </div>
+            
+            <!-- Response Refinement Panel -->
+            <div id="refinement-panel" class="mt-8 pt-4 border-t border-gray-700 hidden">
+                <h3 class="text-lg font-bold mb-4 text-emerald-400">Response Refinement Tools</h3>
+                <div class="flex flex-wrap gap-3">
+                    <button data-refine="summarize" class="refine-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 px-5 rounded-full transition duration-200 transform hover:scale-[1.05] shadow-lg shadow-emerald-600/30">
+                        ✨ Summarize
+                    </button>
+                    <button data-refine="formalize" class="refine-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 px-5 rounded-full transition duration-200 transform hover:scale-[1.05] shadow-lg shadow-emerald-600/30">
+                        ✨ Formalize
+                    </button>
+                    <button data-refine="simplify" class="refine-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 px-5 rounded-full transition duration-200 transform hover:scale-[1.05] shadow-lg shadow-emerald-600/30">
+                        ✨ Simplify
+                    </button>
+                </div>
+                <p id="refinement-status" class="mt-3 text-sm text-gray-400 hidden"></p>
+            </div>
+            
+            <div id="citation-area" class="mt-6 pt-4 border-t border-gray-700 text-sm hidden">
+                <h3 class="font-semibold text-gray-400">Sources (Grounding):</h3>
+                <ul id="sources-list" class="list-disc pl-5 mt-2 text-gray-500"></ul>
+            </div>
+        </div>
+        
+        <!-- Footer with Credit (VISIBILITY IMPROVED) -->
+        <footer class="mt-16 py-6 text-center border-t border-gray-700/50">
+            <p class="text-gray-400 text-base">Powered by Nexus Mind & Gemini API.</p>
+            <p class="font-bold text-lg text-indigo-300 mt-1">Designed and developed by 20manisharaj-afk.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- Configuration and State ---
+        const API_KEY = ""; // Canvas will provide this automatically if empty
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent";
+        
+        let currentMode = null;
+        let lastGeneratedResponse = ''; // Store the last response for refinement
+        let typingInterval = null; // To manage the typing animation
+
+        // Specialized System Instructions and Settings for each mode
+        const modeSettings = {
+            "Code": {
+                description: "You are a world-class software engineer. Respond *only* with clean, well-commented, and runnable code in the requested language. Do not include conversational text or explanations outside of code comments.",
+                useGrounding: true
+            },
+            "Essay": {
+                description: "You are an academic essay writer and editor. Generate a well-structured, formal, and persuasive essay in the third person with clear headings. The tone must be scholarly and articulate.",
+                useGrounding: false
+            },
+            "Conversation": {
+                description: "You are a friendly, witty, and engaging conversational partner. Keep responses concise, natural, and highly human-like. Focus on flow and emotional intelligence.",
+                useGrounding: false
+            },
+            "Accurate responses": {
+                description: "You are a fact-checker and information retrieval specialist. Provide concise, verifiable answers based strictly on current, real-time knowledge. You MUST use Google Search to support your answer.",
+                useGrounding: true
+            },
+            "Brainstorming ideas": {
+                description: "You are a creative director and innovative consultant. Provide diverse, unconventional, and lateral thinking suggestions in a detailed list format. Push boundaries and encourage new angles.",
+                useGrounding: false
+            }
+        };
+
+        // Specialized System Instructions for Response Refinement
+        const refinementSettings = {
+            "summarize": {
+                label: "Summarized",
+                prompt: "Act as a professional summary writer. Take the following text and create a highly concise, bulleted summary of the main points. Maintain factual accuracy.",
+            },
+            "formalize": {
+                label: "Formalized",
+                prompt: "Act as a professional editor. Rewrite the following text to be highly academic and formal. Replace informal language and ensure complex ideas are expressed with precision and scholarly tone.",
+            },
+            "simplify": {
+                label: "Simplified",
+                prompt: "Act as a clear communication expert. Rewrite the following text using simple, straightforward language and analogies suitable for a non-expert audience. Break down complex sentences.",
+            },
+        };
+
+        // --- DOM Elements ---
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const modeDescription = document.getElementById('mode-description');
+        const promptInput = document.getElementById('prompt-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const buttonText = document.getElementById('button-text');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const responseOutput = document.getElementById('response-output');
+        const citationArea = document.getElementById('citation-area');
+        const sourcesList = document.getElementById('sources-list');
+        const refinementPanel = document.getElementById('refinement-panel');
+        const refineButtons = document.querySelectorAll('.refine-btn');
+        const refinementStatus = document.getElementById('refinement-status');
+
+        // --- Utility Functions ---
+
+        /**
+         * Converts markdown text to basic HTML for display in a non-markdown output area.
+         * Simplifies things like bolding and newlines.
+         * @param {string} text The markdown string.
+         * @returns {string} HTML formatted string.
+         */
+        function simpleMarkdownToHtml(text) {
+            // Replace **bold** with <strong>
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Convert newlines to <br> for pre-wrap compatibility
+            text = text.replace(/\n/g, '<br>');
+            return text;
+        }
+
+        /**
+         * Simulates high-speed response typing for perceived performance.
+         * @param {string} text The final text to display.
+         * @param {number} speed Typing delay in ms per character (lower is faster).
+         * @returns {Promise<void>} Resolves when typing is complete.
+         */
+        function typeResponse(text, speed = 1) {
+            return new Promise(resolve => {
+                if (typingInterval) clearInterval(typingInterval);
+                responseOutput.innerHTML = '';
+                let i = 0;
+                
+                // Add the typing cursor
+                const cursor = document.createElement('span');
+                cursor.classList.add('typing-cursor');
+                responseOutput.appendChild(cursor);
+
+                const rawText = text.replace(/<br>/g, '\n'); // Use raw text for character iteration
+                const formattedText = simpleMarkdownToHtml(rawText);
+                
+                typingInterval = setInterval(() => {
+                    if (i < formattedText.length) {
+                        // Append the next character/tag
+                        responseOutput.innerHTML = formattedText.substring(0, i + 1);
+                        i++;
+                        
+                        // Re-append the cursor at the very end
+                        if (responseOutput.lastChild !== cursor) {
+                            responseOutput.appendChild(cursor);
+                        }
+                        
+                        // Scroll to keep the latest text in view (if container is scrollable)
+                        responseOutput.scrollTop = responseOutput.scrollHeight; 
+
+                    } else {
+                        clearInterval(typingInterval);
+                        typingInterval = null;
+                        // Remove the cursor when finished
+                        cursor.remove();
+                        resolve();
+                    }
+                }, speed);
+            });
+        }
+
+
+        /**
+         * Implements exponential backoff for retrying API calls.
+         * @param {number} attempt The current retry attempt (starting at 0).
+         * @returns {number} The delay in milliseconds.
+         */
+        function getBackoffDelay(attempt) {
+            return Math.min(1000 * Math.pow(2, attempt), 30000); // Max delay of 30 seconds
+        }
+
+        /**
+         * Generic API caller with backoff logic.
+         * @param {string} userQuery The text to process.
+         * @param {string} systemPrompt The persona/instruction for the LLM.
+         * @param {boolean} useGrounding Whether to enable Google Search.
+         * @returns {Promise<{text: string, sources: Array<{uri: string, title: string}> | null}>}
+         */
+        async function callGeminiAPI(userQuery, systemPrompt, useGrounding = false) {
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            if (useGrounding) {
+                payload.tools = [{ "google_search": {} }];
+            }
+
+            let attempt = 0;
+            const maxAttempts = 5;
+
+            while (attempt < maxAttempts) {
+                try {
+                    const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 && attempt < maxAttempts - 1) {
+                            const delay = getBackoffDelay(attempt);
+                            console.warn(`Rate limit hit (429). Retrying in ${delay}ms...`);
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            attempt++;
+                            continue;
+                        }
+                        throw new Error(`API request failed with status ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        const text = candidate.content.parts[0].text;
+                        let sources = [];
+                        const groundingMetadata = candidate.groundingMetadata;
+
+                        if (useGrounding && groundingMetadata && groundingMetadata.groundingAttributions) {
+                            sources = groundingMetadata.groundingAttributions
+                                .map(attr => ({
+                                    uri: attr.web?.uri,
+                                    title: attr.web?.title,
+                                }))
+                                .filter(source => source.uri && source.title);
+                        }
+                        
+                        return { text, sources };
+                    } else {
+                        throw new Error("AI returned an empty or malformed response.");
+                    }
+
+                } catch (error) {
+                    console.error("API Error during attempt " + attempt + ":", error);
+                    attempt++;
+                    if (attempt === maxAttempts) {
+                        throw new Error("Max retries reached. Service unavailable.");
+                    }
+                    const delay = getBackoffDelay(attempt - 1); // Delay before next (failed) attempt
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+
+        // --- Event Handlers and Main Logic ---
+
+        /**
+         * Handles mode selection, updates UI state, and enables input/button.
+         * @param {string} mode The selected mode name.
+         */
+        function handleModeSelect(mode) {
+            currentMode = mode;
+            const settings = modeSettings[mode];
+
+            // Update button styles
+            modeButtons.forEach(btn => {
+                const isSelected = btn.getAttribute('data-mode') === mode;
+                if (isSelected) {
+                    btn.classList.add('active', 'bg-indigo-600', 'border-indigo-400');
+                    btn.classList.remove('bg-gray-700', 'border-gray-700', 'hover:bg-indigo-500/70');
+                } else {
+                    btn.classList.remove('active', 'bg-indigo-600', 'border-indigo-400');
+                    btn.classList.add('bg-gray-700', 'border-gray-700', 'hover:bg-indigo-500/70');
+                }
+            });
+
+            // Update description and enable inputs
+            modeDescription.textContent = `Mode Active: ${mode}. ${settings.description.split('.')[0]}.`;
+            promptInput.disabled = false;
+            generateBtn.disabled = false;
+        }
+
+        /**
+         * Primary function to call the Gemini API based on selected mode.
+         */
+        async function generateResponse() {
+            if (!currentMode) {
+                responseOutput.innerHTML = '<span class="text-red-400">Error: Please select an operating mode first.</span>';
+                return;
+            }
+
+            const userQuery = promptInput.value.trim();
+            if (!userQuery) {
+                responseOutput.innerHTML = '<span class="text-red-400">Error: Please enter a prompt.</span>';
+                return;
+            }
+
+            // Clear previous typing interval if active
+            if (typingInterval) clearInterval(typingInterval);
+
+            // Set loading state (Fast feedback)
+            generateBtn.disabled = true;
+            promptInput.disabled = true;
+            refinementPanel.classList.add('hidden'); 
+            refineButtons.forEach(btn => btn.disabled = true);
+            
+            buttonText.textContent = `Processing Request...`;
+            loadingSpinner.classList.remove('hidden');
+            citationArea.classList.add('hidden');
+            responseOutput.innerHTML = '<span class="text-gray-400 italic">Nexus Mind is synthesizing an expert response...</span>';
+
+            const settings = modeSettings[currentMode];
+            
+            try {
+                // Update loading text mid-call to *feel* faster
+                setTimeout(() => {
+                    if (generateBtn.disabled) { // Only update if still loading
+                         buttonText.textContent = `Specialized Engine Active (${currentMode})...`;
+                    }
+                }, 1500);
+
+                const { text, sources } = await callGeminiAPI(userQuery, settings.description, settings.useGrounding);
+                
+                lastGeneratedResponse = text;
+                responseOutput.innerHTML = ''; // Clear for typing effect
+                
+                // TYPE the response (Perceived Speed Improvement)
+                await typeResponse(text); 
+                
+                // Display Grounding Sources
+                sourcesList.innerHTML = ''; 
+                if (settings.useGrounding) {
+                    citationArea.classList.remove('hidden');
+                    if (sources.length > 0) {
+                        sources.forEach(source => {
+                            const li = document.createElement('li');
+                            li.innerHTML = `<a href="${source.uri}" target="_blank" class="text-indigo-400 hover:text-indigo-300 transition duration-150">${source.title}</a>`;
+                            sourcesList.appendChild(li);
+                        });
+                    } else {
+                         sourcesList.innerHTML = '<li>No external sources were explicitly used for this grounded response.</li>';
+                    }
+                } else {
+                    citationArea.classList.add('hidden');
+                }
+                
+                // Enable Refinement Tools
+                refinementPanel.classList.remove('hidden');
+                refineButtons.forEach(btn => btn.disabled = false);
+
+
+            } catch (error) {
+                // Stop typing simulation if error occurs
+                if (typingInterval) clearInterval(typingInterval);
+                responseOutput.innerHTML = `<span class="text-red-400">An unexpected error occurred: ${error.message}. Please try again.</span>`;
+            } finally {
+                // Reset loading state
+                generateBtn.disabled = promptInput.disabled = false;
+                buttonText.textContent = 'Generate Response';
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Function to refine the previously generated response using a specific persona.
+         */
+        async function refineResponse(refinementType) {
+            if (!lastGeneratedResponse || lastGeneratedResponse.trim() === '') {
+                refinementStatus.textContent = 'Error: No previous response found to refine.';
+                refinementStatus.classList.remove('hidden');
+                return;
+            }
+
+            const settings = refinementSettings[refinementType];
+
+            // Set loading state for refinement (Fast feedback)
+            refineButtons.forEach(btn => btn.disabled = true);
+            refinementStatus.textContent = `Refining response: Initiating ${settings.label} transformation...`;
+            refinementStatus.classList.remove('hidden');
+            
+            // Temporary visual update while processing
+            responseOutput.innerHTML = `<span class="text-gray-400 italic">Processing high-speed refinement to ${settings.label}...</span>`;
+            
+            try {
+                const { text, sources } = await callGeminiAPI(lastGeneratedResponse, settings.prompt, false); // No grounding for refinement
+                
+                const refinedText = `<span class="font-bold text-emerald-400">(${settings.label} Output)</span><br><br>` + text;
+                
+                lastGeneratedResponse = text; // Update for possible further refinement
+                
+                // TYPE the refined response (Perceived Speed Improvement)
+                responseOutput.innerHTML = ''; // Clear for typing effect
+                await typeResponse(refinedText);
+                
+                // Hide refinement status
+                refinementStatus.classList.add('hidden');
+                refineButtons.forEach(btn => btn.disabled = false);
+
+            } catch (error) {
+                // Stop typing simulation if error occurs
+                if (typingInterval) clearInterval(typingInterval);
+                refinementStatus.textContent = `Refinement failed: ${error.message}`;
+                refinementStatus.classList.remove('hidden');
+                refineButtons.forEach(btn => btn.disabled = false);
+            }
+        }
+
+
+        // --- Initialization and Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup Mode Selection listeners
+            modeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    handleModeSelect(button.getAttribute('data-mode'));
+                });
+            });
+
+            // Setup Generate Button listener
+            generateBtn.addEventListener('click', generateResponse);
+
+            // Setup Refinement Button listeners
+            refineButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    refineResponse(button.getAttribute('data-refine'));
+                });
+            });
+
+            // Enable Enter key submission in the prompt input
+            promptInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    generateResponse();
+                }
+            });
+
+            // Initially set prompt and button to disabled until mode is selected
+            promptInput.disabled = true;
+            generateBtn.disabled = true;
+        });
+
+    </script>
+</body>
+</html>
